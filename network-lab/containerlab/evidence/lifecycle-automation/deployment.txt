@@ -1,25 +1,107 @@
 
-[18:06:54] Checking prerequisites.
+[17:01:20] Checking prerequisites.
 
-[18:06:54] Validating Docker Compose configuration.
+[17:01:20] Validating Docker Compose configuration.
 
-[18:06:54] Validating shell scripts.
+[17:01:20] Validating shell scripts.
 
-[18:06:54] Removing any existing Containerlab deployment.
+[17:01:20] Removing any existing Containerlab deployment.
 
-[18:06:54] Removing existing Compose containers while preserving volumes.
+[17:01:20] Removing existing Compose containers while preserving volumes.
 
-[18:06:55] Building and starting the RequestFlow application containers.
+[17:01:20] Building the custom CoreDNS image.
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 537B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/coredns/coredns:1.14.6
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/alpine:3.22
+#3 DONE 0.9s
+
+#2 [internal] load metadata for docker.io/coredns/coredns:1.14.6
+#2 DONE 0.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/5] FROM docker.io/library/alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+#5 DONE 0.0s
+
+#6 [coredns 1/1] FROM docker.io/coredns/coredns:1.14.6@sha256:900f9c109f7a33545d3c811516e8376df9019147b750f5ce3e254468769176ea
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 68B done
+#7 DONE 0.0s
+
+#8 [stage-1 3/5] COPY --from=coredns /coredns /usr/local/bin/coredns
+#8 CACHED
+
+#9 [stage-1 4/5] COPY Corefile /etc/coredns/Corefile
+#9 CACHED
+
+#10 [stage-1 2/5] RUN apk add --no-cache iproute2 bind-tools
+#10 CACHED
+
+#11 [stage-1 5/5] COPY db.requestflow.test /etc/coredns/db.requestflow.test
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:fd74b534d6c77e73c6c1fb2e508225c3ee58cb487e668afa6f3817101862cf8f done
+#12 naming to docker.io/library/requestflow-dns:1.0 done
+#12 DONE 0.0s
+
+[17:01:22] Building the custom router image.
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 304B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/srl-labs/network-multitool:v0.9.0
+#2 DONE 0.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM ghcr.io/srl-labs/network-multitool:v0.9.0@sha256:5013e4b58ec2d72affad2c3adc4ee807157efe452d31022e87317d00e94620f4
+#4 DONE 0.0s
+
+#5 [2/3] RUN apk add --no-cache iptables iproute2
+#5 CACHED
+
+#6 [3/3] RUN iptables --version
+#6 CACHED
+
+#7 exporting to image
+#7 exporting layers done
+#7 writing image sha256:64b6def13d4298730b06d26b61295115220dd436f69157b566f16c6ec241233a done
+#7 naming to docker.io/library/requestflow-router:1.0 done
+#7 DONE 0.0s
+
+[17:01:23] Building and starting the RequestFlow application containers.
+ Image requestflow-postgres-network-lab:1.0 Building 
+ Image requestflow-net-migrate Building 
+ Image requestflow-net-backend Building 
+ Image requestflow-net-frontend Building 
 #1 [internal] load local bake definitions
 #1 reading from stdin 2.03kB done
 #1 DONE 0.0s
 
 #2 [frontend internal] load build definition from Dockerfile.network-lab
+#2 transferring dockerfile:
 #2 transferring dockerfile: 438B done
 #2 DONE 0.1s
 
 #3 [migrate internal] load build definition from Dockerfile
-#3 transferring dockerfile: 245B done
+#3 transferring dockerfile: 378B done
 #3 DONE 0.1s
 
 #4 [postgres internal] load build definition from Dockerfile
@@ -31,183 +113,280 @@
 #5 DONE 0.1s
 
 #6 [postgres internal] load metadata for docker.io/library/postgres:16
-#6 DONE 0.0s
+#6 ...
 
-#7 [postgres internal] load .dockerignore
-#7 transferring context: 2B done
-#7 DONE 0.0s
+#7 [frontend internal] load metadata for docker.io/library/node:24-slim
+#7 DONE 0.9s
 
-#8 [postgres 1/2] FROM docker.io/library/postgres:16
-#8 DONE 0.0s
+#8 [frontend internal] load metadata for docker.io/library/nginx:alpine
+#8 DONE 0.9s
 
-#9 [postgres 2/2] RUN apt-get update     && apt-get install -y --no-install-recommends         iproute2         iputils-ping     && rm -rf /var/lib/apt/lists/*
-#9 CACHED
+#6 [postgres internal] load metadata for docker.io/library/postgres:16
+#6 DONE 0.9s
 
-#10 [postgres] exporting to image
-#10 exporting layers done
-#10 writing image sha256:4eb62433a6ac324004a194e331bb3287c1cfdb04e69ac679f2103209c10f1fa5 done
-#10 naming to docker.io/library/requestflow-postgres-network-lab:1.0 done
+#9 [frontend internal] load .dockerignore
+#9 transferring context: 128B done
+#9 DONE 0.0s
+
+#10 [frontend build 1/6] FROM docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 #10 DONE 0.0s
 
-#11 [postgres] resolving provenance for metadata file
+#11 [frontend stage-1 1/4] FROM docker.io/library/nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 #11 DONE 0.0s
 
-#12 [backend internal] load metadata for docker.io/library/python:3.12-slim
-#12 ...
+#12 [postgres internal] load .dockerignore
+#12 transferring context: 2B done
+#12 DONE 0.1s
 
-#13 [frontend internal] load metadata for docker.io/library/node:24-slim
-#13 DONE 1.4s
+#13 [frontend internal] load build context
+#13 transferring context: 2.26kB done
+#13 DONE 0.1s
 
-#12 [migrate internal] load metadata for docker.io/library/python:3.12-slim
-#12 DONE 1.4s
+#14 [backend internal] load metadata for docker.io/library/python:3.12-slim
+#14 DONE 1.0s
 
-#14 [backend internal] load .dockerignore
-#14 transferring context: 2B done
-#14 DONE 0.0s
-
-#15 [backend 1/5] FROM docker.io/library/python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de
+#15 [postgres 1/2] FROM docker.io/library/postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
 #15 DONE 0.0s
 
-#16 [migrate internal] load build context
-#16 transferring context: 2.56kB done
-#16 DONE 0.0s
+#16 [postgres 2/2] RUN apt-get update     && apt-get install -y --no-install-recommends         iproute2         iputils-ping     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
 
-#17 [backend 5/6] RUN pip install --no-cache-dir -r requirements.txt
+#17 [frontend build 2/6] WORKDIR /app
 #17 CACHED
 
-#18 [backend 3/6] RUN apt-get update     && apt-get install -y --no-install-recommends         iproute2         iputils-ping         curl     && rm -rf /var/lib/apt/lists/*
+#18 [frontend stage-1 3/4] COPY nginx.network-lab.conf /etc/nginx/conf.d/default.conf
 #18 CACHED
 
-#19 [backend 4/6] COPY requirements.txt .
+#19 [frontend build 3/6] COPY package*.json ./
 #19 CACHED
 
-#20 [backend 2/5] WORKDIR /app
+#20 [frontend stage-1 2/4] RUN apk add --no-cache iproute2 curl
 #20 CACHED
 
-#21 [migrate 3/5] COPY requirements.txt .
+#21 [frontend build 5/6] COPY . .
 #21 CACHED
 
-#22 [migrate 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#22 [frontend build 4/6] RUN npm ci
 #22 CACHED
 
-#23 [backend 6/6] COPY . .
+#23 [frontend build 6/6] RUN npm run build
 #23 CACHED
 
-#24 [migrate 5/5] COPY . .
+#24 [frontend stage-1 4/4] COPY --from=build /app/dist /usr/share/nginx/html
 #24 CACHED
 
-#25 [migrate] exporting to image
-#25 exporting layers done
-#25 writing image sha256:1e77cc23567d6437a470fe9567e6a73079857bb6769a1951bef65a0633ca0d35 0.0s done
-#25 naming to docker.io/library/requestflow-net-migrate 0.0s done
+#25 [migrate internal] load .dockerignore
+#25 transferring context: 346B done
 #25 DONE 0.0s
 
-#26 [backend] exporting to image
-#26 exporting layers done
-#26 writing image sha256:19bfbb96c2746b1e6c1738e4bd247c6f8ee7c81cf5a8ef9337b180c24a31cd3b 0.0s done
-#26 naming to docker.io/library/requestflow-net-backend done
+#26 [backend 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 #26 DONE 0.0s
 
-#27 [frontend internal] load metadata for docker.io/library/nginx:alpine
-#27 ...
+#27 [postgres] exporting to image
+#27 exporting layers done
+#27 writing image sha256:325a7958908eee7699aed37a8c267f77f9a7e6079743a1da4fa6c8b41bf7029e 0.0s done
+#27 naming to docker.io/library/requestflow-postgres-network-lab:1.0 0.0s done
+#27 DONE 0.0s
 
-#28 [migrate] resolving provenance for metadata file
+#28 [frontend] exporting to image
+#28 exporting layers done
+#28 writing image sha256:65ed561913d97cf992d47d85b8e3efd24fe646454746e3da17a72db6719565e6 0.0s done
+#28 naming to docker.io/library/requestflow-net-frontend 0.0s done
 #28 DONE 0.0s
 
-#29 [backend] resolving provenance for metadata file
+#29 [backend internal] load build context
+#29 transferring context: 1.72kB done
 #29 DONE 0.0s
 
-#27 [frontend internal] load metadata for docker.io/library/nginx:alpine
-#27 DONE 3.9s
+#30 [backend 2/6] WORKDIR /app
+#30 CACHED
 
-#30 [frontend internal] load .dockerignore
-#30 transferring context: 2B done
-#30 DONE 0.0s
+#31 [backend 4/6] COPY requirements.txt .
+#31 CACHED
 
-#31 [frontend build 1/6] FROM docker.io/library/node:24-slim@sha256:235600a8101ab264e117b1768e925532262668dc9b581ef1dd7d96ced463b8e7
-#31 DONE 0.0s
+#32 [backend 5/6] RUN pip install --no-cache-dir -r requirements.txt
+#32 CACHED
 
-#32 [frontend stage-1 1/4] FROM docker.io/library/nginx:alpine@sha256:4a73073bd557c65b759505da037898b61f1be6cbcc3c2c3aeac22d2a470c1752
-#32 DONE 0.0s
+#33 [backend 3/6] RUN apt-get update     && apt-get install -y --no-install-recommends         iproute2         iputils-ping         curl     && rm -rf /var/lib/apt/lists/*
+#33 CACHED
 
-#33 [frontend internal] load build context
-#33 transferring context: 2.26kB done
-#33 DONE 0.0s
-
-#34 [frontend build 5/6] COPY . .
+#34 [backend 6/6] COPY . .
 #34 CACHED
 
-#35 [frontend build 4/6] RUN npm ci
+#35 [migrate 2/6] RUN apt-get update     && apt-get install -y --no-install-recommends --only-upgrade libzstd1     && rm -rf /var/lib/apt/lists/*
 #35 CACHED
 
-#36 [frontend build 2/6] WORKDIR /app
+#36 [migrate 4/6] COPY requirements.txt .
 #36 CACHED
 
-#37 [frontend build 6/6] RUN npm run build
+#37 [migrate 5/6] RUN pip install --no-cache-dir -r requirements.txt
 #37 CACHED
 
-#38 [frontend stage-1 3/4] COPY nginx.network-lab.conf /etc/nginx/conf.d/default.conf
+#38 [migrate 3/6] WORKDIR /app
 #38 CACHED
 
-#39 [frontend build 3/6] COPY package*.json ./
+#39 [migrate 6/6] COPY . .
 #39 CACHED
 
-#40 [frontend stage-1 2/4] RUN apk add --no-cache iproute2 curl
-#40 CACHED
+#40 [backend] exporting to image
+#40 exporting layers done
+#40 writing image sha256:2ef9b3e9f999fc91ba10435552a8dbea06ae345157eae072d1a3be78eec14e75 0.0s done
+#40 naming to docker.io/library/requestflow-net-backend 0.0s done
+#40 DONE 0.0s
 
-#41 [frontend stage-1 4/4] COPY --from=build /app/dist /usr/share/nginx/html
-#41 CACHED
+#41 [migrate] exporting to image
+#41 exporting layers done
+#41 writing image sha256:0240ac7604b319c064068684c853cc36c6001d61f04010d1a088bb46026e999f 0.0s done
+#41 naming to docker.io/library/requestflow-net-migrate 0.0s done
+#41 DONE 0.1s
 
-#42 [frontend] exporting to image
-#42 exporting layers done
-#42 writing image sha256:0cf0aeff24ac2a4ff915b376a428ed10c3c322c1f45b9a9a02b42b6c482c66f0 done
-#42 naming to docker.io/library/requestflow-net-frontend done
-#42 DONE 0.0s
+#42 [postgres] resolving provenance for metadata file
+#42 DONE 0.2s
 
-#43 [frontend] resolving provenance for metadata file
-#43 DONE 0.0s
+#43 [backend] resolving provenance for metadata file
+#43 DONE 0.1s
 
-[18:07:08] requestflow-net-postgres is healthy.
+#44 [frontend] resolving provenance for metadata file
+#44 DONE 0.1s
 
-[18:07:08] Alembic migration completed successfully.
+#45 [migrate] resolving provenance for metadata file
+#45 DONE 0.0s
+ Image requestflow-postgres-network-lab:1.0 Built 
+ Image requestflow-net-migrate Built 
+ Image requestflow-net-backend Built 
+ Image requestflow-net-frontend Built 
+ Network requestflow-net_frontend-management Creating 
+ Network requestflow-net_frontend-management Creating 
+ Network requestflow-net_migration-network Creating 
+ Network requestflow-net_migration-network Creating 
+ Network requestflow-net_backend-management Creating 
+ Network requestflow-net_backend-management Creating 
+ Network requestflow-net_frontend-management Created 
+ Network requestflow-net_frontend-management Created 
+ Container requestflow-net-frontend Creating 
+ Network requestflow-net_migration-network Created 
+ Network requestflow-net_migration-network Created 
+ Container requestflow-net-postgres Creating 
+ Network requestflow-net_backend-management Created 
+ Network requestflow-net_backend-management Created 
+ Container requestflow-net-frontend Created 
+ Container requestflow-net-postgres Created 
+ Container requestflow-net-migrate-1 Creating 
+ Container requestflow-net-migrate-1 Created 
+ Container requestflow-net-backend Creating 
+ Container requestflow-net-backend Created 
+ Container requestflow-net-frontend Starting 
+ Container requestflow-net-postgres Starting 
+ Container requestflow-net-frontend Started 
+ Container requestflow-net-postgres Started 
+ Container requestflow-net-postgres Waiting 
+ Container requestflow-net-postgres Healthy 
+ Container requestflow-net-migrate-1 Starting 
+ Container requestflow-net-migrate-1 Started 
+ Container requestflow-net-migrate-1 Waiting 
+ Container requestflow-net-migrate-1 Exited 
+ Container requestflow-net-backend Starting 
+ Container requestflow-net-backend Started 
 
-[18:07:08] requestflow-net-frontend is running.
+[17:01:32] requestflow-net-postgres is healthy.
 
-[18:07:08] requestflow-net-backend is running.
+[17:01:32] Alembic migration completed successfully.
 
-[18:07:08] Deploying the routed Containerlab topology.
+[17:01:32] requestflow-net-frontend is running.
+
+[17:01:32] requestflow-net-backend is running.
+
+[17:01:32] Deploying the routed Containerlab topology.
+17:01:32 INFO Containerlab started version=0.83.0
+17:01:32 INFO Parsing & checking topology file=requestflow.clab.yml
+17:01:32 INFO Creating docker network name=requestflow-clab-mgmt IPv4 subnet=auto IPv6 subnet=auto MTU=0
+17:01:33 INFO Creating lab directory path=/home/clab/requestflow/network-lab/containerlab/clab-requestflow-app
+17:01:33 INFO Creating container name=dns-server
+17:01:33 INFO Creating container name=router
+17:01:33 INFO Creating container name=admin-client
+17:01:33 INFO Creating container name=user-client
+17:01:33 INFO Using runtime IPAM for Docker-selected management subnet network=requestflow-clab-mgmt node=router
+17:01:33 INFO Using runtime IPAM for Docker-selected management subnet network=requestflow-clab-mgmt node=admin-client
+17:01:33 INFO Using runtime IPAM for Docker-selected management subnet network=requestflow-clab-mgmt node=dns-server
+17:01:33 INFO Using runtime IPAM for Docker-selected management subnet network=requestflow-clab-mgmt node=user-client
+17:01:33 INFO Created link: user-client:eth1 ▪┄┄▪ router:eth1
+17:01:33 INFO Created link: router:eth2 ▪┄┄▪ requestflow-net-frontend:eth1
+17:01:34 INFO Created link: admin-client:eth1 ▪┄┄▪ router:eth3
+17:01:34 INFO Created link: router:eth4 ▪┄┄▪ dns-server:eth1
+17:01:34 INFO Created link: router:eth5 ▪┄┄▪ requestflow-net-backend:eth1
+17:01:34 INFO Created link: router:eth6 ▪┄┄▪ requestflow-net-postgres:eth1
+17:01:34 INFO Executed command node=dns-server command="ip address replace 10.10.40.53/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=user-client command="ip address replace 10.10.10.21/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=dns-server command="ip route replace 10.10.10.0/24 via 10.10.40.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=user-client command="ip route replace 10.10.20.0/24 via 10.10.10.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=user-client command="ip route replace 10.10.30.0/24 via 10.10.10.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=dns-server command="ip route replace 10.10.20.0/24 via 10.10.40.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=admin-client command="ip address replace 10.10.20.21/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=dns-server command="ip route replace 10.10.30.0/24 via 10.10.40.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=user-client command="ip route replace 10.10.40.0/24 via 10.10.10.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-frontend command="ip address replace 10.10.30.10/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-postgres command="ip address replace 10.10.60.10/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-backend command="ip address replace 10.10.50.10/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=admin-client command="ip route replace 10.10.10.0/24 via 10.10.20.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=user-client command="ip route replace 10.10.50.0/24 via 10.10.10.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-frontend command="ip route replace 10.10.10.0/24 via 10.10.30.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-backend command="ip route replace 10.10.30.0/24 via 10.10.50.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-postgres command="ip route replace 10.10.50.0/24 via 10.10.60.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=user-client command="ip route replace 10.10.60.0/24 via 10.10.10.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=admin-client command="ip route replace 10.10.30.0/24 via 10.10.20.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=admin-client command="ip route replace 10.10.40.0/24 via 10.10.20.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-frontend command="ip route replace 10.10.20.0/24 via 10.10.30.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-backend command="ip route replace 10.10.60.0/24 via 10.10.50.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=admin-client command="ip route replace 10.10.50.0/24 via 10.10.20.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-frontend command="ip route replace 10.10.40.0/24 via 10.10.30.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=admin-client command="ip route replace 10.10.60.0/24 via 10.10.20.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=router command="ip address replace 10.10.10.1/24 dev eth1" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-frontend command="ip route replace 10.10.50.0/24 via 10.10.30.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=router command="ip address replace 10.10.30.1/24 dev eth2" stdout=""
+17:01:34 INFO Executed command node=router command="ip address replace 10.10.20.1/24 dev eth3" stdout=""
+17:01:34 INFO Executed command node=requestflow-net-frontend command="ip route replace 10.10.60.0/24 via 10.10.30.1 dev eth1" stdout=""
+17:01:34 INFO Executed command node=router command="ip address replace 10.10.40.1/24 dev eth4" stdout=""
+17:01:34 INFO Executed command node=router command="ip address replace 10.10.50.1/24 dev eth5" stdout=""
+17:01:34 INFO Executed command node=router command="ip address replace 10.10.60.1/24 dev eth6" stdout=""
+17:01:34 INFO Executed command node=router command="sh /etc/requestflow/router-firewall.sh"
+  stdout=
+  │ Applying RequestFlow router firewall policy...
+  │ RequestFlow router firewall policy applied.
+
+17:01:34 INFO Adding host entries path=/etc/hosts
+17:01:34 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-requestflow-app.conf
 [1m╭[0m[1m───────────────────────────────────[0m[1m┬[0m[1m───────────────────────────────────────────[0m[1m┬[0m[1m────────────────────[0m[1m┬[0m[1m────────────────────────[0m[1m╮[0m
 [1m│[0m[1m                Name               [0m[1m│[0m[1m                 Kind/Image                [0m[1m│[0m[1m        State       [0m[1m│[0m[1m     IPv4/6 Address     [0m[1m│[0m
 [1m├[0m[1m───────────────────────────────────[0m[1m┼[0m[1m───────────────────────────────────────────[0m[1m┼[0m[1m────────────────────[0m[1m┼[0m[1m────────────────────────[0m[1m┤[0m
-│ requestflow-net-backend           │ ext-container                             │ running            │ 172.20.0.2             │
+│ requestflow-net-backend           │ ext-container                             │ running            │ 172.21.0.2             │
 │                                   │ requestflow-net-backend                   │ (health: starting) │ N/A                    │
 ├───────────────────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────────────┤
-│ requestflow-net-frontend          │ ext-container                             │ running            │ 172.21.0.2             │
+│ requestflow-net-frontend          │ ext-container                             │ running            │ 172.19.0.2             │
 │                                   │ requestflow-net-frontend                  │                    │ N/A                    │
 ├───────────────────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────────────┤
-│ requestflow-net-postgres          │ ext-container                             │ running            │ 172.19.0.2             │
+│ requestflow-net-postgres          │ ext-container                             │ running            │ 172.20.0.2             │
 │                                   │ requestflow-postgres-network-lab:1.0      │ (healthy)          │ N/A                    │
 ├───────────────────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────────────┤
 │ clab-requestflow-app-admin-client │ linux                                     │ running            │ 172.22.0.4             │
-│                                   │ ghcr.io/srl-labs/network-multitool:latest │                    │ fd00:aac3:2594:2237::4 │
+│                                   │ ghcr.io/srl-labs/network-multitool:latest │                    │ fd00:6090:fba2:6414::4 │
 ├───────────────────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────────────┤
 │ clab-requestflow-app-dns-server   │ linux                                     │ running            │ 172.22.0.2             │
-│                                   │ requestflow-dns:1.0                       │                    │ fd00:aac3:2594:2237::2 │
+│                                   │ requestflow-dns:1.0                       │                    │ fd00:6090:fba2:6414::2 │
 ├───────────────────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────────────┤
 │ clab-requestflow-app-router       │ linux                                     │ running            │ 172.22.0.5             │
-│                                   │ ghcr.io/srl-labs/network-multitool:latest │                    │ fd00:aac3:2594:2237::5 │
+│                                   │ requestflow-router:1.0                    │                    │ fd00:6090:fba2:6414::5 │
 ├───────────────────────────────────┼───────────────────────────────────────────┼────────────────────┼────────────────────────┤
 │ clab-requestflow-app-user-client  │ linux                                     │ running            │ 172.22.0.3             │
-│                                   │ ghcr.io/srl-labs/network-multitool:latest │                    │ fd00:aac3:2594:2237::3 │
+│                                   │ ghcr.io/srl-labs/network-multitool:latest │                    │ fd00:6090:fba2:6414::3 │
 ╰───────────────────────────────────┴───────────────────────────────────────────┴────────────────────┴────────────────────────╯
 
-[18:07:12] Waiting for FastAPI to become healthy after eth1 is attached.
+[17:01:34] Waiting for FastAPI to become healthy after eth1 is attached.
 
-[18:07:19] requestflow-net-backend is healthy.
+[17:01:37] requestflow-net-backend is healthy.
 
-[18:07:19] Running the complete Phase 2F network verification.
+[17:01:37] Running the complete Network Lab verification.
 ============================================================
- RequestFlow Phase 2F Verification
+ RequestFlow Network Lab Verification
 ============================================================
 
 PASS: Backend container is healthy
@@ -220,6 +399,10 @@ PASS: Frontend can reach Backend health endpoint
 PASS: Backend readiness confirms PostgreSQL access
 PASS: User can reach the complete application path
 PASS: Admin can reach the complete application path
+PASS: User uses DNS instead of a manual hosts entry
+PASS: Admin uses DNS instead of a manual hosts entry
+PASS: User cannot access Admin subnet directly
+PASS: Admin cannot access User subnet directly
 PASS: User cannot access Backend directly
 PASS: Admin cannot access Backend directly
 PASS: User cannot access PostgreSQL directly
@@ -232,68 +415,69 @@ PASS: Firewall permits Backend to PostgreSQL on TCP 5432
 Firewall counters:
 Chain FORWARD (policy DROP 0 packets, 0 bytes)
 num      pkts      bytes target     prot opt in     out     source               destination         
-1           0        0 DROP       0    --  *      *       10.10.10.0/24        10.10.20.0/24       
-2           0        0 DROP       0    --  *      *       10.10.20.0/24        10.10.10.0/24       
-3           2      120 DROP       0    --  *      *       10.10.10.0/24        10.10.50.10         
-4           2      120 DROP       0    --  *      *       10.10.20.0/24        10.10.50.10         
-5           2      120 DROP       0    --  *      *       10.10.10.0/24        10.10.60.10         
-6           2      120 DROP       0    --  *      *       10.10.20.0/24        10.10.60.10         
-7           2      120 DROP       0    --  *      *       10.10.30.10          10.10.60.10         
-8         103     9661 ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
-9           3      209 ACCEPT     17   --  *      *       10.10.10.0/24        10.10.40.53          udp dpt:53 ctstate NEW
-10          2      124 ACCEPT     17   --  *      *       10.10.20.0/24        10.10.40.53          udp dpt:53 ctstate NEW
-11          0        0 ACCEPT     6    --  *      *       10.10.10.0/24        10.10.40.53          tcp dpt:53 ctstate NEW
-12          0        0 ACCEPT     6    --  *      *       10.10.20.0/24        10.10.40.53          tcp dpt:53 ctstate NEW
-13          1       60 ACCEPT     6    --  *      *       10.10.10.0/24        10.10.30.10          tcp dpt:80 ctstate NEW
-14          1       60 ACCEPT     6    --  *      *       10.10.20.0/24        10.10.30.10          tcp dpt:80 ctstate NEW
-15          3      180 ACCEPT     6    --  *      *       10.10.30.10          10.10.50.10          tcp dpt:8000 ctstate NEW
-16          1       60 ACCEPT     6    --  *      *       10.10.50.10          10.10.60.10          tcp dpt:5432 ctstate NEW
-17          0        0 ACCEPT     1    --  *      *       10.10.10.0/24        10.10.40.53          icmptype 8
-18          0        0 ACCEPT     1    --  *      *       10.10.20.0/24        10.10.40.53          icmptype 8
-19          0        0 ACCEPT     1    --  *      *       10.10.10.0/24        10.10.30.10          icmptype 8
-20          0        0 ACCEPT     1    --  *      *       10.10.20.0/24        10.10.30.10          icmptype 8
+1           1       84 DROP       all  --  *      *       10.10.10.0/24        10.10.20.0/24       
+2           1       84 DROP       all  --  *      *       10.10.20.0/24        10.10.10.0/24       
+3           3      180 DROP       all  --  *      *       10.10.10.0/24        10.10.50.10         
+4           3      180 DROP       all  --  *      *       10.10.20.0/24        10.10.50.10         
+5           2      120 DROP       all  --  *      *       10.10.10.0/24        10.10.60.10         
+6           2      120 DROP       all  --  *      *       10.10.20.0/24        10.10.60.10         
+7           2      120 DROP       all  --  *      *       10.10.30.10          10.10.60.10         
+8         109    10137 ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+9           3      255 ACCEPT     udp  --  *      *       10.10.10.0/24        10.10.40.53          udp dpt:53 ctstate NEW
+10          2      170 ACCEPT     udp  --  *      *       10.10.20.0/24        10.10.40.53          udp dpt:53 ctstate NEW
+11          0        0 ACCEPT     tcp  --  *      *       10.10.10.0/24        10.10.40.53          tcp dpt:53 ctstate NEW
+12          0        0 ACCEPT     tcp  --  *      *       10.10.20.0/24        10.10.40.53          tcp dpt:53 ctstate NEW
+13          1       60 ACCEPT     tcp  --  *      *       10.10.10.0/24        10.10.30.10          tcp dpt:80 ctstate NEW
+14          1       60 ACCEPT     tcp  --  *      *       10.10.20.0/24        10.10.30.10          tcp dpt:80 ctstate NEW
+15          3      180 ACCEPT     tcp  --  *      *       10.10.30.10          10.10.50.10          tcp dpt:8000 ctstate NEW
+16          1       60 ACCEPT     tcp  --  *      *       10.10.50.10          10.10.60.10          tcp dpt:5432 ctstate NEW
+17          0        0 ACCEPT     icmp --  *      *       10.10.10.0/24        10.10.40.53          icmptype 8
+18          0        0 ACCEPT     icmp --  *      *       10.10.20.0/24        10.10.40.53          icmptype 8
+19          0        0 ACCEPT     icmp --  *      *       10.10.10.0/24        10.10.30.10          icmptype 8
+20          0        0 ACCEPT     icmp --  *      *       10.10.20.0/24        10.10.30.10          icmptype 8
 
 ============================================================
-Passed: 18
+Passed: 22
 Failed: 0
 ============================================================
-Phase 2F verification completed successfully.
+Network lab verification completed successfully.
 
-[18:07:32] Final Compose status.
+[17:01:53] Final Compose status.
 NAME                        IMAGE                                  COMMAND                   SERVICE    CREATED          STATUS                      PORTS
-requestflow-net-backend     requestflow-net-backend                "/bin/sh -c 'echo \"W…"   backend    32 seconds ago   Up 24 seconds (healthy)     
-requestflow-net-frontend    requestflow-net-frontend               "/docker-entrypoint.…"    frontend   32 seconds ago   Up 31 seconds               
-requestflow-net-migrate-1   requestflow-net-migrate                "alembic upgrade head"    migrate    32 seconds ago   Exited (0) 25 seconds ago   
-requestflow-net-postgres    requestflow-postgres-network-lab:1.0   "docker-entrypoint.s…"    postgres   32 seconds ago   Up 31 seconds (healthy)     
+requestflow-net-backend     requestflow-net-backend                "/bin/sh -c 'echo \"W…"   backend    28 seconds ago   Up 22 seconds (healthy)     
+requestflow-net-frontend    requestflow-net-frontend               "/docker-entrypoint.…"    frontend   28 seconds ago   Up 27 seconds               
+requestflow-net-migrate-1   requestflow-net-migrate                "alembic upgrade head"    migrate    28 seconds ago   Exited (0) 22 seconds ago   
+requestflow-net-postgres    requestflow-postgres-network-lab:1.0   "docker-entrypoint.s…"    postgres   28 seconds ago   Up 27 seconds (healthy)     
 
-[18:07:32] Final Containerlab status.
+[17:01:54] Final Containerlab status.
+17:01:54 INFO Parsing & checking topology file=requestflow.clab.yml
 [1m╭[0m[1m───────────────────────────────────[0m[1m┬[0m[1m───────────────────────────────────────────[0m[1m┬[0m[1m───────────[0m[1m┬[0m[1m────────────────────────[0m[1m╮[0m
 [1m│[0m[1m                Name               [0m[1m│[0m[1m                 Kind/Image                [0m[1m│[0m[1m   State   [0m[1m│[0m[1m     IPv4/6 Address     [0m[1m│[0m
 [1m├[0m[1m───────────────────────────────────[0m[1m┼[0m[1m───────────────────────────────────────────[0m[1m┼[0m[1m───────────[0m[1m┼[0m[1m────────────────────────[0m[1m┤[0m
-│ requestflow-net-backend           │ ext-container                             │ running   │ 172.20.0.2             │
+│ requestflow-net-backend           │ ext-container                             │ running   │ 172.21.0.2             │
 │                                   │ requestflow-net-backend                   │ (healthy) │ N/A                    │
 ├───────────────────────────────────┼───────────────────────────────────────────┼───────────┼────────────────────────┤
-│ requestflow-net-frontend          │ ext-container                             │ running   │ 172.21.0.2             │
+│ requestflow-net-frontend          │ ext-container                             │ running   │ 172.19.0.2             │
 │                                   │ requestflow-net-frontend                  │           │ N/A                    │
 ├───────────────────────────────────┼───────────────────────────────────────────┼───────────┼────────────────────────┤
-│ requestflow-net-postgres          │ ext-container                             │ running   │ 172.19.0.2             │
+│ requestflow-net-postgres          │ ext-container                             │ running   │ 172.20.0.2             │
 │                                   │ requestflow-postgres-network-lab:1.0      │ (healthy) │ N/A                    │
 ├───────────────────────────────────┼───────────────────────────────────────────┼───────────┼────────────────────────┤
 │ clab-requestflow-app-admin-client │ linux                                     │ running   │ 172.22.0.4             │
-│                                   │ ghcr.io/srl-labs/network-multitool:latest │           │ fd00:aac3:2594:2237::4 │
+│                                   │ ghcr.io/srl-labs/network-multitool:latest │           │ fd00:6090:fba2:6414::4 │
 ├───────────────────────────────────┼───────────────────────────────────────────┼───────────┼────────────────────────┤
 │ clab-requestflow-app-dns-server   │ linux                                     │ running   │ 172.22.0.2             │
-│                                   │ requestflow-dns:1.0                       │           │ fd00:aac3:2594:2237::2 │
+│                                   │ requestflow-dns:1.0                       │           │ fd00:6090:fba2:6414::2 │
 ├───────────────────────────────────┼───────────────────────────────────────────┼───────────┼────────────────────────┤
 │ clab-requestflow-app-router       │ linux                                     │ running   │ 172.22.0.5             │
-│                                   │ ghcr.io/srl-labs/network-multitool:latest │           │ fd00:aac3:2594:2237::5 │
+│                                   │ requestflow-router:1.0                    │           │ fd00:6090:fba2:6414::5 │
 ├───────────────────────────────────┼───────────────────────────────────────────┼───────────┼────────────────────────┤
 │ clab-requestflow-app-user-client  │ linux                                     │ running   │ 172.22.0.3             │
-│                                   │ ghcr.io/srl-labs/network-multitool:latest │           │ fd00:aac3:2594:2237::3 │
+│                                   │ ghcr.io/srl-labs/network-multitool:latest │           │ fd00:6090:fba2:6414::3 │
 ╰───────────────────────────────────┴───────────────────────────────────────────┴───────────┴────────────────────────╯
 
 ============================================================
- Phase 2G deployment completed successfully
+ RequestFlow network lab deployment completed successfully
 ============================================================
 Application URL inside the lab: http://requestflow.test
-Verification script: /home/clab/requestflow/network-lab/containerlab/verify-phase2f.sh
+Verification script: /home/clab/requestflow/network-lab/containerlab/verify-network-lab.sh
