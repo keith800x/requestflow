@@ -14,7 +14,7 @@ APP_HOST="requestflow.test"
 CAPTURE_SECONDS=5
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EVIDENCE_DIR="$SCRIPT_DIR/evidence/phase2e"
+EVIDENCE_DIR="$SCRIPT_DIR/evidence/packet-captures"
 PCAP_DIR="$EVIDENCE_DIR/pcap"
 
 DNS_PCAP="$PCAP_DIR/dns-user.pcap"
@@ -38,7 +38,7 @@ packet_count() {
     fi
 }
 
-echo "=== RequestFlow Phase 2E Packet Capture ==="
+echo "=== RequestFlow Network Lab Packet Capture ==="
 echo
 
 if ! command -v tcpdump >/dev/null 2>&1; then
@@ -240,4 +240,4 @@ echo "HTTP packet count:              $HTTP_PACKET_COUNT"
 echo "Blocked ingress packet count:   $BLOCKED_IN_COUNT"
 echo "Blocked egress packet count:    $BLOCKED_OUT_COUNT"
 echo
-echo "RequestFlow Phase 2E packet capture passed."
+echo "RequestFlow network lab packet capture passed."

@@ -468,23 +468,45 @@ Runtime application traffic follows this routed path:
 
 `User/Admin → Nginx → FastAPI → PostgreSQL`
 
-The router applies a deny-by-default firewall policy. Users and administrators
-may access the frontend but cannot connect directly to the backend or database.
-Nginx may access FastAPI only on TCP port 8000, while FastAPI may access
-PostgreSQL only on TCP port 5432.
+The router restricts communication between network zones using a deny-by-default firewall policy, as detailed in the Network Access Policy below.
 
 ![Routed RequestFlow network topology](assets/networking/routed-network-topology.png)
 
-The automated verification script validates container health, interface
-addresses, DNS resolution, end-to-end application readiness, permitted
-application flows, blocked bypass attempts, and firewall rules.
+#### Network Access Policy
+
+The Linux router enforces a deny-by-default forwarding policy. Only explicitly permitted communication between application tiers is allowed.
+
+| Source | Destination | Protocol / Port | Policy |
+|---|---|---|---|
+| User / Admin | CoreDNS | UDP/TCP 53 | Allow |
+| User / Admin | Nginx frontend | TCP 80 | Allow |
+| Nginx frontend | FastAPI backend | TCP 8000 | Allow |
+| FastAPI backend | PostgreSQL | TCP 5432 | Allow |
+| User | Admin subnet | Any | Deny |
+| Admin | User subnet | Any | Deny |
+| User / Admin | FastAPI backend | Any | Deny |
+| User / Admin | PostgreSQL | Any | Deny |
+| Nginx frontend | PostgreSQL | Any | Deny |
+| User / Admin | CoreDNS / Frontend | ICMP echo request | Allow for diagnostics |
+| Established / related traffic | Permitted connection endpoints | ESTABLISHED, RELATED | Allow |
+| Any | Any | Unmatched forwarded traffic | Deny |
+
+This policy reduces unnecessary network exposure while preserving the application's required communication paths. Connection tracking permits return traffic for established and related connections without opening unrestricted communication between subnets.
+
+Application-level authorization remains enforced independently by FastAPI through JWT authentication, role-based access control, and resource ownership checks.
+
+#### Network Verification
+
+The routed network lab was successfully validated through 22 automated verification checks, confirming application connectivity, DNS resolution, network isolation, and firewall enforcement.
 
 ![Automated network lab verification](assets/networking/network-lab-verification.png)
 
-Packet counters confirm that permitted and denied flows pass through the
-Containerlab router.
+Firewall packet counters provide additional evidence of permitted and denied traffic traversing the Containerlab router.
 
 ![Network segmentation firewall counters](assets/networking/network-firewall-counters.png)
+
+The verification procedure and detailed check coverage are documented in the [Automated Network-Lab Lifecycle](#automated-network-lab-lifecycle) section.
+
 
 ### Packet Inspection
 
@@ -492,10 +514,31 @@ DNS queries, successful HTTP requests, and blocked cross-subnet connection attem
 
 The captures demonstrate:
 
-- DNS resolution of `requestflow.test` to `10.10.30.10`
-- TCP connection establishment and HTTP traffic to the Nginx frontend
-- Blocked cross-subnet traffic
-- Firewall packet counters corresponding to permitted and denied flows
+- DNS resolution of `requestflow.test` to `10.10.30.10`.
+- TCP connection establishment and HTTP traffic to the Nginx frontend.
+- Blocked cross-subnet ICMP traffic.
+- Firewall packet counters corresponding to permitted and denied flows.
+
+#### Automated Packet Capture
+
+With the routed network lab running, packet captures can be generated from WSL 2 or Linux by executing the following command from the project root:
+
+```bash
+./network-lab/containerlab/capture-network-traffic.sh
+```
+
+The script automates:
+
+- DNS and HTTP packet capture.
+- Capture and validation of blocked cross-subnet ICMP traffic.
+- Collection of firewall packet counters.
+- Generation of human-readable packet summaries.
+- Generation of SHA-256 checksums for packet capture files.
+
+The generated packet captures can be inspected using Wireshark to verify application connectivity and network segmentation.
+
+Previously collected packet captures and diagnostic evidence are available in [evidence/packet-captures/](network-lab/containerlab/evidence/packet-captures/).
+
 
 ## Tech Stack
 
@@ -969,21 +1012,9 @@ cd ~/requestflow
 
 The commands below assume they are run from this directory. If your WSL distribution or repository path uses a different name, substitute the appropriate values.
 
-#### Verify the currently deployed lab
-
-```bash
-./network-lab/containerlab/verify-network-lab.sh
-```
-
-A successful run ends with:
-
-```text
-Passed: 22
-Failed: 0
-Network lab verification completed successfully.
-```
-
 ### Automated Network-Lab Lifecycle
+
+#### Automated Deployment
 
 The routed network lab can be deployed and verified with:
 
@@ -991,13 +1022,29 @@ The routed network lab can be deployed and verified with:
 ./network-lab/containerlab/deploy-network-lab.sh
 ```
 
-The deployment script validates prerequisites and configuration, rebuilds and
-starts the application containers, waits for PostgreSQL, runs Alembic
-migrations, deploys the Containerlab topology, waits for FastAPI health, and
-executes the complete network verification suite.
+The deployment script validates prerequisites and configuration, rebuilds and starts the application containers, waits for PostgreSQL, runs Alembic migrations, deploys the Containerlab topology, waits for FastAPI health, and executes the complete network verification suite.
 
-The automated deployment completed successfully with all network checks
-passing:
+#### Network Verification Coverage
+
+The verification script is executed automatically during deployment and can also be run independently while the lab is active:
+
+```bash
+./network-lab/containerlab/verify-network-lab.sh
+```
+
+The automated verification suite performs 22 checks covering:
+
+- Container health and infrastructure availability.
+- Application-tier IP address configuration.
+- CoreDNS hostname resolution and DNS usage without manual hosts-file entries.
+- Frontend-to-backend connectivity and backend-to-database readiness.
+- End-to-end application accessibility from User and Admin networks.
+- Network isolation and prevention of application-tier bypass attempts.
+- Firewall forwarding policy and required application communication rules.
+
+Preflight validation confirms that all required containers exist and are running before verification begins, reducing misleading results caused by unavailable infrastructure.
+
+The automated deployment completed successfully with all network checks passing:
 
 ```text
 Passed: 22
@@ -1006,14 +1053,16 @@ Network Lab verification completed successfully.
 RequestFlow network lab deployment completed successfully.
 ```
 
+
+#### Automated Teardown
+
 The environment can be removed with:
 
 ```bash
 ./network-lab/containerlab/destroy-network-lab.sh
 ```
 
-The teardown script removes the Containerlab topology and RequestFlow
-application containers while preserving the PostgreSQL named volume:
+The teardown script removes the Containerlab topology and RequestFlow application containers while preserving the PostgreSQL named volume:
 
 ```text
 Application containers: removed
@@ -1021,8 +1070,12 @@ Containerlab topology:   removed
 PostgreSQL data:         preserved
 ```
 
-The deployment script was executed repeatedly to confirm that the lab can be
-recreated consistently without relying on manually retained container state.
+#### Deployment Reproducibility
+
+The deployment script was executed repeatedly to confirm that the lab can be recreated consistently without relying on manually retained container state.
+
+Deployment and teardown logs are available in [evidence/lifecycle-automation/](network-lab/containerlab/evidence/lifecycle-automation/).
+
 
 ---
 
@@ -1320,13 +1373,13 @@ A fixable HIGH or CRITICAL vulnerability causes the workflow to fail, preventing
 
 The security workflow runs on:
 
-    Pushes to the master and devops-extension branches.
+- Pushes to the master and devops-extension branches.
 
-    Pull requests targeting master.
+- Pull requests targeting master.
 
-    A weekly schedule every Monday at 02:00 UTC (10:00 AM Singapore time).
+- A weekly schedule every Monday at 02:00 UTC (10:00 AM Singapore time).
 
-    Manual execution through GitHub Actions.
+- Manual execution through GitHub Actions.
 
 Scheduled scanning helps detect newly disclosed vulnerabilities in application dependencies and container base images, even when no application code changes have been made.
 
@@ -1455,8 +1508,9 @@ requestflow/
 │   │   └── main.py                                     # FastAPI application entry point
 │   ├── alembic/                                        # Versioned database migration scripts
 │   ├── alembic.ini                                     # Alembic configuration
-│   ├── Dockerfile                                      # Backend Docker image
-│   ├── .dockerignore                                   # Backend build-context exclusions
+│   ├── Dockerfile                                      # Backend image with OS security updates
+│   ├── Dockerfile.network-lab                          # Network-lab backend container build
+│   ├── .dockerignore                                   # Docker build-context exclusions
 │   ├── requirements.txt                                # Backend dependencies
 │   └── .env.example                                    # Example backend environment variables
 │
@@ -1468,23 +1522,28 @@ requestflow/
 │   │   ├── components/                                 # Shared layout and route guards
 │   │   ├── pages/                                      # React page components and page tests
 │   │   ├── test/                                       # Vitest and React Testing Library setup
-│   │   ├── utils/                                      # Date, error, search, filter, and sorting helpers
+│   │   ├── utils/                                      # Date, error, search, filter and sorting helpers
 │   │   ├── App.tsx                                     # Frontend route configuration
 │   │   ├── App.css                                     # App-level component styling
 │   │   ├── main.tsx                                    # React entry point
 │   │   └── index.css                                   # Global styling
+│   ├── Dockerfile                                      # Multi-stage React/Nginx container build
+│   ├── Dockerfile.network-lab                          # Network-lab frontend container build
+│   ├── .dockerignore                                   # Docker build-context exclusions
+│   ├── nginx.conf                                      # Nginx web server and SPA routing
+│   ├── nginx.network-lab.conf                          # Routed API reverse proxy configuration
 │   ├── index.html                                      # Vite HTML entry point
-│   ├── Dockerfile                                      # Multi-stage React/Nginx image with OS security updates
-│   ├── .dockerignore                                   # Frontend build-context exclusions
 │   ├── package.json                                    # Frontend scripts and dependencies
 │   ├── package-lock.json                               # Locked npm dependencies
 │   ├── vite.config.ts                                  # Vite and Vitest configuration
 │   ├── eslint.config.js                                # ESLint configuration
 │   ├── tsconfig.json                                   # Main TypeScript configuration
-│   ├── tsconfig.app.json                               # TypeScript config for frontend app code
-│   ├── tsconfig.node.json                              # TypeScript config for Node/Vite config files
+│   ├── tsconfig.app.json                               # TypeScript application configuration
+│   ├── tsconfig.node.json                              # TypeScript Node/Vite configuration
 │   ├── .env.example                                    # Example frontend environment variables
+│   ├── .gitignore                                      # Git exclusions
 │   └── vercel.json                                     # SPA route fallback for Vercel
+│
 │ 
 │
 ├── monitoring/
@@ -1521,21 +1580,28 @@ requestflow/
 │
 ├── network-lab/
 │   └── containerlab/
-│       ├── dns/                                    # CoreDNS configuration
-│       ├── firewall/                               # Router firewall policy
-│       ├── postgres/                               # Network-lab PostgreSQL image
+│       ├── dns/
+│       │   ├── Corefile                                # CoreDNS server configuration
+│       │   ├── Dockerfile                              # CoreDNS container build
+│       │   └── db.requestflow.test                     # Authoritative DNS zone records
+│       ├── firewall/
+│       │   └── router-firewall.sh                      # Deny-by-default iptables policy
+│       ├── postgres/
+│       │   └── Dockerfile                              # Network-lab PostgreSQL image
 │       ├── evidence/
-│       │   ├── dns/                                    # CoreDNS resolution evidence
-│       │   ├── firewall/                               # Segmentation and firewall evidence
-│       │   ├── packet-captures/                        # tcpdump and Wireshark evidence
-│       │   ├── routed-application-tiers/               # Frontend, backend and DB routing
+│       │   ├── dns/                                    # DNS resolution evidence
+│       │   ├── firewall/                               # Firewall and segmentation evidence
+│       │   ├── packet-captures/                        # Packet inspection evidence
+│       │   │   └── pcap/                               # Raw packet capture files
+│       │   ├── routed-application-tiers/               # Application routing evidence
 │       │   └── lifecycle-automation/                   # Deployment and teardown logs
-│       ├── requestflow.clab.yml                    # Routed network topology
-│       ├── docker-compose.network-lab.yml          # Compose network-lab override
-│       ├── capture-network-traffic.sh              # Packet-capture automation
-│       ├── deploy-network-lab.sh                   # Automated deployment
-│       ├── destroy-network-lab.sh                  # Automated teardown
-│       └── verify-network-lab.sh                   # Automated network verification
+│       ├── requestflow.clab.yml                        # Routed network topology
+│       ├── docker-compose.network-lab.yml              # Network-lab container configuration
+│       ├── capture-network-traffic.sh                  # Automated packet captures
+│       ├── deploy-network-lab.sh                       # Automated deployment
+│       ├── destroy-network-lab.sh                      # Automated teardown
+│       └── verify-network-lab.sh                       # Automated network verification
+│
 │
 ├── .github/
 │   └── workflows/
