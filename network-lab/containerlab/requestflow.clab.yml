@@ -37,7 +37,7 @@ topology:
 
     router:
       kind: linux
-      image: ghcr.io/srl-labs/network-multitool:latest
+      image: requestflow-router:1.0
       sysctls:
         net.ipv4.ip_forward: 1
       binds:

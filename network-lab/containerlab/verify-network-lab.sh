@@ -52,6 +52,22 @@ for container in "${required_running_containers[@]}"; do
   fi
 done
 
+# Validate firewall prerequisites.
+if ! docker exec "$ROUTER" iptables --version >/dev/null 2>&1; then
+  echo "ERROR: iptables is unavailable in the router container."
+  exit 1
+fi
+
+FORWARD_RULES="$(docker exec "$ROUTER" iptables -S FORWARD)" || {
+  echo "ERROR: Unable to read router firewall rules."
+  exit 1
+}
+
+if ! grep -Fxq -- '-P FORWARD DROP' <<< "$FORWARD_RULES"; then
+  echo "ERROR: Router deny-by-default forwarding policy is not active."
+  exit 1
+fi
+
 pass() {
   printf 'PASS: %s\n' "$1"
   PASS_COUNT=$((PASS_COUNT + 1))

@@ -193,6 +193,12 @@ sudo -v
 [[ -f "$TOPOLOGY" ]] ||
   fail "Missing Containerlab topology: $TOPOLOGY"
 
+[[ -f "$SCRIPT_DIR/dns/Dockerfile" ]] ||
+  fail "Missing CoreDNS Dockerfile: $SCRIPT_DIR/dns/Dockerfile"
+
+[[ -f "$SCRIPT_DIR/router/Dockerfile" ]] ||
+  fail "Missing router Dockerfile: $SCRIPT_DIR/router/Dockerfile"
+
 [[ -x "$VERIFY_SCRIPT" ]] ||
   fail "Verification script is missing or not executable: $VERIFY_SCRIPT"
 
@@ -216,6 +222,18 @@ fi
 log "Removing existing Compose containers while preserving volumes."
 
 "${COMPOSE[@]}" down --remove-orphans
+
+log "Building the custom CoreDNS image."
+
+docker build \
+  --tag requestflow-dns:1.0 \
+  "$SCRIPT_DIR/dns"
+
+log "Building the custom router image."
+
+docker build \
+  --tag requestflow-router:1.0 \
+  "$SCRIPT_DIR/router"
 
 log "Building and starting the RequestFlow application containers."
 
