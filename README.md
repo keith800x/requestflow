@@ -1669,7 +1669,7 @@ requestflow/
 - Kubernetes secrets are managed through a local ignored manifest rather than an external secret manager.
 - The Ingress currently uses local HTTP rather than trusted HTTPS.
 - Prometheus and Grafana are configured for local monitoring; the alert rule is evaluated successfully, but no Alertmanager notification receiver is configured.
-- The routed network lab runs locally through Docker Desktop and WSL 2 rather than on physical network devices.
+- The routed network lab runs locally using Containerlab and native Docker Engine within WSL 2 rather than on physical network devices.
 - The lab uses static IPv4 addresses and routes for reproducibility.
 - The network-lab HTTP path is unencrypted and intended only for local testing.
 - Containerlab deployment requires Linux or WSL 2 and is not intended to run directly through Windows Command Prompt.
