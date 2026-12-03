@@ -630,7 +630,8 @@ Successful behaviours tested:
 - Added an automated verification suite with 22 passing checks covering health, addressing, DNS, application readiness, firewall rules, network isolation, and blocked bypass attempts.
 - Added preflight validation for running containers, router firewall tooling, and the deny-by-default forwarding policy to reduce misleading network verification results.
 - Improved deployment reproducibility by automatically building custom CoreDNS and router images with explicit networking and firewall dependencies.
-- Identified and resolved missing image and firewall dependencies through testing in a newly installed Containerlab WSL environment.- Identified and remediated HIGH-severity operating-system vulnerabilities in Debian and Alpine container base images.
+- Identified and resolved missing image and firewall dependencies through testing in a newly installed Containerlab WSL environment.
+- Identified and remediated HIGH-severity operating-system vulnerabilities in Debian and Alpine container base images.
 - Identified unintended inclusion of local Python virtual environments in Docker images and resolved it through Docker build-context exclusions.
 - Successfully rebuilt and validated both frontend and backend images through Trivy security scans.
 - Confirmed successful GitHub Actions security validation after vulnerability remediation.
@@ -996,7 +997,9 @@ kubectl get ingress -n requestflow
 
 ### Routed Network Lab
 
-The routed networking lab requires WSL 2 or Linux, Docker Desktop, and Containerlab. It creates separate User, Admin, Frontend, DNS, Backend, and Database networks, and attaches the application containers to the topology as Containerlab external-container nodes.
+The routed networking lab requires a Linux environment or WSL 2 with native Docker Engine, Docker Compose, and Containerlab. It creates separate User, Admin, Frontend, DNS, Backend, and Database networks, and attaches the application containers to the topology as Containerlab external-container nodes.
+
+On Windows, the lab was tested using the dedicated Containerlab WSL distribution with its native Docker Engine, independently of Docker Desktop.
 
 The networking lifecycle scripts are Bash scripts and should be run from WSL 2 or Linux rather than directly from Windows Command Prompt or PowerShell.
 
