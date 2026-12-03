@@ -1,0 +1,29 @@
+# Python virtual environments
+.venv
+.venv-*
+venv
+env
+
+# Python cache
+**/__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Testing and development cache
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Git and IDE files
+.git
+.gitignore
+.vscode
+.idea
