@@ -628,8 +628,9 @@ Successful behaviours tested:
 - Blocked direct Frontend-to-PostgreSQL access.
 - Captured DNS, HTTP, and blocked traffic with `tcpdump` and inspected it in Wireshark.
 - Added an automated verification suite with 22 passing checks covering health, addressing, DNS, application readiness, firewall rules, network isolation, and blocked bypass attempts.
-- Added preflight container validation to prevent unavailable infrastructure from being incorrectly interpreted as successful network segmentation.
-- Identified and remediated HIGH-severity operating-system vulnerabilities in Debian and Alpine container base images.
+- Added preflight validation for running containers, router firewall tooling, and the deny-by-default forwarding policy to reduce misleading network verification results.
+- Improved deployment reproducibility by automatically building custom CoreDNS and router images with explicit networking and firewall dependencies.
+- Identified and resolved missing image and firewall dependencies through testing in a newly installed Containerlab WSL environment.- Identified and remediated HIGH-severity operating-system vulnerabilities in Debian and Alpine container base images.
 - Identified unintended inclusion of local Python virtual environments in Docker images and resolved it through Docker build-context exclusions.
 - Successfully rebuilt and validated both frontend and backend images through Trivy security scans.
 - Confirmed successful GitHub Actions security validation after vulnerability remediation.
@@ -654,14 +655,15 @@ Priority: High
 #### Prerequisites
 
 - Git
-- Docker Desktop
+- Docker Engine and Docker Compose
+- Docker Desktop, for the Windows-based Docker and local Kubernetes environments
 - Node.js and npm
 - Python 3.12 or later, if running backend tests locally without Docker
 - `kubectl`, for the Kubernetes extension
 - Helm, for installing Traefik
-- WSL 2 or Linux, for the routed networking lab
+- WSL 2 with native Docker Engine or Linux, for the routed networking lab
 - Containerlab
-- Bash and `iptables`
+- Bash, for network-lab automation
 - `tcpdump` and Wireshark, for optional packet inspection
 
 ---
@@ -1022,7 +1024,9 @@ The routed network lab can be deployed and verified with:
 ./network-lab/containerlab/deploy-network-lab.sh
 ```
 
-The deployment script validates prerequisites and configuration, rebuilds and starts the application containers, waits for PostgreSQL, runs Alembic migrations, deploys the Containerlab topology, waits for FastAPI health, and executes the complete network verification suite.
+The deployment script validates prerequisites and configuration, builds the custom CoreDNS and router images, rebuilds and starts the application containers, waits for PostgreSQL, runs Alembic migrations, deploys the Containerlab topology, waits for FastAPI health, and executes the complete network verification suite.
+
+The custom router image uses a versioned network-multitool base image and explicitly installs `iptables` and `iproute2`, ensuring that the required networking and firewall utilities are available without relying on previously configured containers.
 
 #### Network Verification Coverage
 
@@ -1042,15 +1046,15 @@ The automated verification suite performs 22 checks covering:
 - Network isolation and prevention of application-tier bypass attempts.
 - Firewall forwarding policy and required application communication rules.
 
-Preflight validation confirms that all required containers exist and are running before verification begins, reducing misleading results caused by unavailable infrastructure.
+Preflight validation confirms that all required containers exist and are running, `iptables` is available inside the router, and the default forwarding policy is `DROP` before the verification suite begins. These checks reduce misleading results caused by missing containers or inactive firewall enforcement.
 
 The automated deployment completed successfully with all network checks passing:
 
 ```text
 Passed: 22
 Failed: 0
-Network Lab verification completed successfully.
-RequestFlow network lab deployment completed successfully.
+Network lab verification completed successfully.
+RequestFlow network lab deployment completed successfully
 ```
 
 
@@ -1073,6 +1077,10 @@ PostgreSQL data:         preserved
 #### Deployment Reproducibility
 
 The deployment script was executed repeatedly to confirm that the lab can be recreated consistently without relying on manually retained container state.
+
+Testing in a newly installed Containerlab WSL environment exposed implicit dependencies on a locally built CoreDNS image and firewall utilities in the upstream router image. These dependencies were addressed by integrating custom DNS and router image builds into the automated deployment workflow.
+
+The verification suite was also strengthened with firewall prerequisite validation to ensure that network isolation tests are performed with an active deny-by-default forwarding policy.
 
 Deployment and teardown logs are available in [evidence/lifecycle-automation/](network-lab/containerlab/evidence/lifecycle-automation/).
 
@@ -1588,6 +1596,8 @@ requestflow/
 │       │   └── router-firewall.sh                      # Deny-by-default iptables policy
 │       ├── postgres/
 │       │   └── Dockerfile                              # Network-lab PostgreSQL image
+│       ├── router/
+│       │   └── Dockerfile                              # Router image with firewall dependencies
 │       ├── evidence/
 │       │   ├── dns/                                    # DNS resolution evidence
 │       │   ├── firewall/                               # Firewall and segmentation evidence
