@@ -397,7 +397,21 @@ The `security.yml` workflow builds the frontend and backend images and scans bot
 
 The security gate checks operating-system and application-library vulnerabilities, ignores vulnerabilities that do not yet have a fix, and fails the workflow when a fixable `HIGH` or `CRITICAL` vulnerability is found.
 
+#### Vulnerability Remediation and Build Isolation
+
+During subsequent security scans, Trivy identified newly disclosed vulnerabilities in the Debian-based Python backend image and Alpine-based Nginx frontend image.
+
+The following remediation measures were implemented:
+
+- Applied a targeted Debian package upgrade for the vulnerable `libzstd1` library.
+- Applied Alpine package upgrades to address vulnerabilities affecting BusyBox, OpenSSL, and libxml2.
+- Added `.dockerignore` configurations to exclude local virtual environments, development dependencies, caches, environment files, and unnecessary build-context files.
+- Rebuilt and scanned both container images to verify the remediation.
+
+Both frontend and backend container security scans subsequently passed without relaxing the existing HIGH/CRITICAL vulnerability policy.
+
 ![Successful Trivy container security scan](assets/devops/github-actions-trivy.png)
+[View successful container security remediation workflow](https://github.com/keith800x/requestflow/actions/runs/47051551780)
 
 ### Published GHCR Packages
 
@@ -570,7 +584,13 @@ Successful behaviours tested:
 - Blocked direct User/Admin access to FastAPI and PostgreSQL.
 - Blocked direct Frontend-to-PostgreSQL access.
 - Captured DNS, HTTP, and blocked traffic with `tcpdump` and inspected it in Wireshark.
-- Added an automated verification suite with 18 passing checks covering health, routing, DNS, application readiness, firewall rules, and blocked bypass attempts.
+- Added an automated verification suite with 22 passing checks covering health, addressing, DNS, application readiness, firewall rules, network isolation, and blocked bypass attempts.
+- Added preflight container validation to prevent unavailable infrastructure from being incorrectly interpreted as successful network segmentation.
+- Identified and remediated HIGH-severity operating-system vulnerabilities in Debian and Alpine container base images.
+- Identified unintended inclusion of local Python virtual environments in Docker images and resolved it through Docker build-context exclusions.
+- Successfully rebuilt and validated both frontend and backend images through Trivy security scans.
+- Confirmed successful GitHub Actions security validation after vulnerability remediation.
+- Configured weekly automated container security scanning to detect newly disclosed vulnerabilities independently of application code changes.
 
 Example service request:
 
@@ -1296,6 +1316,20 @@ Workflow file:
 
 A fixable HIGH or CRITICAL vulnerability causes the workflow to fail, preventing a green security check until the vulnerable base image or dependency is updated.
 
+#### Security Scan Triggers
+
+The security workflow runs on:
+
+    Pushes to the master and devops-extension branches.
+
+    Pull requests targeting master.
+
+    A weekly schedule every Monday at 02:00 UTC (10:00 AM Singapore time).
+
+    Manual execution through GitHub Actions.
+
+Scheduled scanning helps detect newly disclosed vulnerabilities in application dependencies and container base images, even when no application code changes have been made.
+
 ---
 
 ### GHCR publishing workflow
@@ -1422,6 +1456,7 @@ requestflow/
 │   ├── alembic/                                        # Versioned database migration scripts
 │   ├── alembic.ini                                     # Alembic configuration
 │   ├── Dockerfile                                      # Backend Docker image
+│   ├── .dockerignore                                   # Backend build-context exclusions
 │   ├── requirements.txt                                # Backend dependencies
 │   └── .env.example                                    # Example backend environment variables
 │
@@ -1439,6 +1474,8 @@ requestflow/
 │   │   ├── main.tsx                                    # React entry point
 │   │   └── index.css                                   # Global styling
 │   ├── index.html                                      # Vite HTML entry point
+│   ├── Dockerfile                                      # Multi-stage React/Nginx image with OS security updates
+│   ├── .dockerignore                                   # Frontend build-context exclusions
 │   ├── package.json                                    # Frontend scripts and dependencies
 │   ├── package-lock.json                               # Locked npm dependencies
 │   ├── vite.config.ts                                  # Vite and Vitest configuration
